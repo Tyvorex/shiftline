@@ -44,6 +44,18 @@ export function buildWorldDetails({THREE,scene,mat,box,tree,groundHeight,statics
   box(.15,3,.15,metal,x,1.5,z);label('SLOW / BENDS',x,z,3.1,a,4,'#a27c39','KEEP RIGHT');
  }
  label('THE ROW',313,113,3.2,Math.PI,8,'#655548','WAREHOUSE / RESIDENTIAL');
+ // Coast Road uses the same maritime paint and cream signs as the harbor, with two named stops.
+ const coastBlue=mat('#1b434c'),coastCoral=mat('#ae6047'),coastWhite=mat('#d6e0d3'),rubber=mat('#26363c'),glow=new THREE.MeshStandardMaterial({color:'#f9d9ad',emissive:'#ffbe76',emissiveIntensity:.7,roughness:.75});
+ for(const [x,tag,accent] of [[-145,'WEST PIER',coastBlue],[145,'EAST PROMENADE',coastCoral]]){
+   // Retrofit the existing shelters rather than placing duplicate furniture around them.
+   const z=365,y=groundHeight(x,z),add=(w,h,d,m,xx,yy,zz)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x+xx,y+yy,z+zz);o.castShadow=o.receiveShadow=true;scene.add(o)};
+   add(5.7,.34,.18,accent,0,2.77,-1.17);add(4.78,.06,.14,glow,0,2.67,-.53);add(1.08,.8,.12,coastWhite,1.52,1.72,.69);add(.12,.58,.12,accent,1.18,1.72,.61);add(.52,.06,.12,accent,1.56,1.81,.61);add(.52,.06,.12,accent,1.56,1.61,.61);
+   label(tag,x,z-1.22,3.13,Math.PI,4.72,'#244651','COAST LINE  /  STOP '+(x<0?'01':'02'));
+   const cx=x+6.6;box(1.15,.24,1.15,rubber,cx,.53,z-1.1);box(1,.11,1.02,accent,cx,.7,z-1.1);statics.push({x:cx,z:z-1.1,hx:.57,hz:.59});
+   // Raised sidewalk is clearly legible from the road; the eight-metre driving lane is unchanged.
+   box(6.75,.075,.22,coastWhite,x,.25,z-3);box(7.8,.07,1.1,accent,x,.12,z-2.45);
+ }
+
  // Coastal edge: small planters, benches facing the sea and regular railing gaps.
  for(let x=-325;x<=325;x+=26){bench(x,365,Math.PI);if(Math.abs(x)%52<27)tree(x+7,365)}
  for(let x=-340;x<340;x+=12){box(10,.12,.15,metal,x,1.7,372);for(const dx of [-4.7,4.7])box(.12,1.7,.12,metal,x+dx,.85,372)}
