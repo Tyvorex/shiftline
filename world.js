@@ -39,7 +39,7 @@ export function buildWorldDetails({THREE,scene,mat,box,tree,groundHeight,statics
   for(let i=0;i<3;i++){const px=x+(i%2)*9,pz=z+Math.floor(i/2)*10;box(.16,3.8,.16,metal,px,2.2,pz);const top=new THREE.Mesh(new THREE.ConeGeometry(3,1,8),i%2?teal:cream);top.position.set(px,groundHeight(px,pz)+4.3,pz);top.castShadow=true;scene.add(top);const table=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,.12,16),timber);table.position.set(px,groundHeight(px,pz)+1.2,pz);scene.add(table);for(const a of [-1,1]){box(.9,.12,.9,timber,px+a*2,.8,pz);for(const xx of [-.3,.3])box(.1,.7,.1,metal,px+a*2+xx,.4,pz)}statics.push({x:px,z:pz,hx:1.3,hz:1.3})}
   bench(b.x+10,b.z+19);bench(b.x+22,b.z+19);label('GARDEN COMMON',b.x,b.z-32,2.4,0,9,'#315c4d','WALK / REST / REPEAT');
  }
- label('GOLDEN HILL',-13,-391,4,0,9,'#7d6d42','SCENIC ROUTE   /   40 KM/H');
+ label('GOLDEN PASS',-13,-391,4,0,9,'#28434b','SCENIC ROUTE   /   40 KM/H');
  for(const [x,z,a] of [[14,-394,0],[81,-493,-.4],[-77,-616,.5]]){
   box(.15,3,.15,metal,x,1.5,z);label('SLOW / BENDS',x,z,3.1,a,4,'#a27c39','KEEP RIGHT');
  }
