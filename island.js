@@ -134,7 +134,7 @@ export function buildIsland({THREE,scene,groundHeight,statics,rnd,flickers,merge
  bb(orange,22,2,12,cx,145,G+40);bb(orange,2.4,2.4,74,cx,167,G+41.2);for(let z=140;z<=200;z+=6)rod(steelDark,cx,G+43.6,z,cx,G+41.2+1.2,z+3,.1);bb(orange,2.4,2.4,22,cx,134,G+41.2);bb(cladWhite,4,4,5,cx+4,148,G+42.4);bb(steelDark,16,.5,1,cx,150,G+15)}
  {const g=new THREE.Group(),m=M('#2f66a3',.6,.3);const cont=new THREE.Mesh(new THREE.BoxGeometry(2.45,2.6,12.2),new THREE.MeshStandardMaterial({color:'#b0352b',roughness:.6}));cont.position.y=-12;g.add(cont);const rope=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,10,4),new THREE.MeshStandardMaterial({color:'#222'}));rope.position.y=-5.5;g.add(rope);const tr=new THREE.Mesh(new THREE.BoxGeometry(3,1.4,4),new THREE.MeshStandardMaterial({color:'#2d3236'}));g.add(tr);g.position.set(742,G+39.8,170);extras.push(g);anim.trolley=g}
  // bridge landing sign + labels
- label('HARBOR INDUSTRIAL ISLAND','PORT AUTHORITY / HEAVY VEHICLES WELCOME',583,G+14.5,0,-Math.PI/2,24,'#1f3a4a');
+ label('BLUE HOUR HARBOR','MERIDIAN PORT AUTHORITY',583,G+14.5,0,-Math.PI/2,24,'#1f3a4a');
  label('FACTORY 7','STEEL & CASTING',652,G+9,-50.6,0,16,'#46535c');
  label('TANK FARM B','NO OPEN FLAME',780,G+3.6,-109.4,0,10,'#7a4a1c');
  label('CONTAINER YARD','BLOCK C',660,G+4.4,10.4,0,12,'#27424f');
@@ -153,6 +153,60 @@ export function buildIsland({THREE,scene,groundHeight,statics,rnd,flickers,merge
  // towers and stays
  for(const tx of [440,508]){const y=groundHeight(tx,0),top=y+46;for(const z of [-14,14]){bb(concrete,2.4,top-y+10,2.4,tx,z,y-10);}bb(concrete,2.2,2.2,30.4,tx,0,y+34);bb(concrete,2,2,30.4,tx,0,top-2);
   for(const z of [-14,14])for(const d of [-1,1])for(let k=1;k<=7;k++){const ox=tx+d*k*9,oy=groundHeight(ox,0)+1.2;const sz=z>0?11.5:-11.5;rod(steel,tx,top-1.2-(k*.7),z,ox,oy,sz,.1)}}}
+ // ---------- BLUE HOUR HARBOR: wayfinding, working quay and breakwater ----------
+ const navy=M('#193c48',.6,.15),aqua=M('#41d3c5',.6,.15),amber=M('#eca45d',.65),fender=M('#242a31',.97);
+ const cyan=M('#9af5e9',.6,0,{emissive:'#42c9d0',emissiveIntensity:1.3});
+ const amberLight=M('#ffe0a5',.6,0,{emissive:'#ffac59',emissiveIntensity:1.3});
+ const signWhite=M('#d6efed',.85),quayDeck=MT(concreteTex,8,'#a7b5ab',.92);
+ // Split entry lanes remain 11 m wide each. Mark the threshold from the bridge without raising the road.
+ for(let i=0;i<3;i++)for(const z of [-7,7])bb(aqua,2.3,.022,.9,593+i*3,z,R+.012,{ry:(z<0?1:-1)*.2});
+ for(const z of [-12.6,12.6]){bb(navy,2.2,4.8,1.6,586,z,G);bb(cyan,.19,3.7,.22,584.85,z,G+.55);st(586,z,1.1,.8)}
+ // Turn curb paint into a visual route from the gate to the quay. Keep crossings and driveways clear.
+ for(const z of [0,120])for(let x=622;x<=821;x+=8)if(XL.every(c=>Math.abs(x-c)>16))bb(z===0?aqua:amber,4.5,.024,.2,x,z+9.6,R+.01);
+ for(let z=16;z<=106;z+=8)bb(amber,.2,.024,4.5,729.6,z,R+.01);
+ label('03 / SOUTH QUAY','WATERFRONT  /  CARGO VIEW',705,G+4,105.3,0,12,'#27424f');
+ label('02 / CONTAINER YARD','KEEP THE TURNING LANE CLEAR',620,G+4,12.7,0,12,'#27424f');
+ // Public overlook on the inside of the safety wall, walkable-looking but traffic stays outside.
+ bb(quayDeck,48,.24,13,798,141,G+.026);bb(navy,48,.08,.55,798,135.1,G+.269);
+ bb(navy,3.3,2.85,2.7,788,143.5,G+.26);bb(glass,3.32,.88,.08,788,142.12,G+1.28);
+ bb(aqua,4.3,.24,3.7,788,143.3,G+3.02);bb(amberLight,2.8,.08,.1,788,141.45,G+3.02);
+ st(788,143.5,1.65,1.4);
+ for(const x of [799,808,817]){bb(navy,3.5,.18,.82,x,142,G+1.01);bb(navy,3.5,.53,.13,x,142.39,G+1.19);for(const dx of [-1.2,1.2])bb(steelDark,.32,.75,.67,x+dx,142,G+.26);st(x,142,1.75,.62)}
+ for(const x of [779,792,813,821]){cy(steelDark,.07,.1,4.8,x,147,G,6);bb(navy,1.15,.14,.57,x,146.71,G+4.7);bb(amberLight,.84,.08,.42,x,146.71,G+4.64)}
+ label('SOUTH QUAY','MERIDIAN WATERFRONT',789,G+4,146.5,Math.PI,10,'#1a3b48');
+ // Dock furniture and striped berth numbers, oriented to the cargo apron.
+ for(let x=682;x<=766;x+=14){bb(fender,.9,5,1.7,x,151,G-5);cy(steelDark,.35,.52,1,x,148.6,G,8);bb(amber,.65,.09,.43,x,148.6,G+1)}
+ for(const x of [678,704,760]){bb(signWhite,10,.035,.24,x,142.5,G+.005);bb(amber,3,.035,.24,x+3.5,142.8,G+.005)}
+ // A low rocky breakwater keeps deep water apparent beneath the port wall.
+ for(let i=0;i<18;i++){const x=848+i*4.3,z=161+i*3.25;add(i%3?rock:rockDark,new THREE.DodecahedronGeometry(3.5+(i%4)*.55),x,-4.4+i%3*.35,z,{ry:.73*i,rz:i*.43});}
+ const lightTower={x:924,z:219};
+ cy(darkConc,4,5,2,lightTower.x,lightTower.z,-5,10);cy(white,.91,1.6,7,lightTower.x,lightTower.z,-3,10);cy(navy,1.62,1.62,.55,lightTower.x,lightTower.z,3.8,10);cy(amberLight,.78,.78,1.4,lightTower.x,lightTower.z,4.35,10);cy(navy,.09,1.35,.85,lightTower.x,lightTower.z,5.75,10);
+ // Exposed retaining wall gets working hardware and distinct tiers, not more traffic barriers.
+ for(const [z,x0,x1] of [[154,580,862],[-154,580,862]]){
+  bb(steelDark,x1-x0,.8,1.7,(x0+x1)/2,z,G-4.4);
+  bb(darkConc,x1-x0,1.6,3.3,(x0+x1)/2,z-.4*Math.sign(z),G-9.5);
+  for(let x=x0+7;x<x1;x+=16)bb((x%3===0)?steelDark:darkConc,1.8,13,1.4,x,z+Math.sign(z)*.5,G-13);
+ }
+ for(let z=-135;z<=135;z+=18)if(Math.abs(z)>18){bb(darkConc,2.1,12,1.8,564,z,G-12);bb(steelDark,1.2,.7,11,565,z,G-4)}
+ // Lighting pools are a single merged mesh, rather than dozens of shadow-casting lights.
+ const poolMat=new THREE.MeshBasicMaterial({color:'#ffd7a0',transparent:true,opacity:0,depthWrite:false,vertexColors:true,blending:THREE.AdditiveBlending});
+ {const pos=[],cols=[],indices=[],tint=new THREE.Color();
+  for(let x=620;x<=820;x+=20)if(XL.every(c=>Math.abs(x-c)>16))for(const z of [-7.9,7.9]){
+   const off=pos.length/3;pos.push(x,R+.008,z);tint.setRGB(.24,.16,.085);cols.push(tint.r,tint.g,tint.b);
+   for(let i=0;i<=16;i++){const a=i*Math.PI/8;pos.push(x+5.7*Math.cos(a),R+.008,z+2.5*Math.sin(a));cols.push(0,0,0);if(i)indices.push(off,off+i+1,off+i)}
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));g.setIndex(indices);extras.push(new THREE.Mesh(g,poolMat));
+ }
+ const bridgeLamps=[];
+ for(let x=382;x<570;x+=18){const y=groundHeight(x,0);for(const z of [-11.34,11.34]){bb(navy,.24,5.4,.22,x,z,y+.25);const arm=z>0?-1:1;bb(navy,.19,.14,1.2,x,z+.42*arm,y+5.54);bb(cyan,.28,.07,.48,x,z+.85*arm,y+5.5);bridgeLamps.push([x,y+5.51,z+.85*arm,.38,.85,1]);bb(amberLight,.36,.07,.1,x,z-.38*arm,y+1.51)}}
+ // Moving harbor pilot boat with white surface wake; wholly outside the playable roads.
+ const pilot=new THREE.Group(),float=(m,w,h,d,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);pilot.add(o);return o};
+ const pr=new THREE.Shape();pr.moveTo(-2.45,-4.8);pr.lineTo(2.45,-4.8);pr.lineTo(2.55,3);pr.lineTo(0,6.6);pr.lineTo(-2.55,3);pr.closePath();
+ const ph=new THREE.Mesh(new THREE.ExtrudeGeometry(pr,{depth:1.28,bevelEnabled:false}),navy);ph.rotation.x=Math.PI/2;ph.position.y=.91;pilot.add(ph);
+ float(white,3.4,1.9,3.1,0,1.75,0);float(amber,3.7,.24,3.44,0,2.82,0);float(glass,3.15,.73,.05,0,2.16,-1.58);float(glass,.05,.74,2.5,-1.72,2.15,0);float(glass,.05,.74,2.5,1.72,2.15,0);float(navy,.1,1.3,.1,0,3.45,0);float(amberLight,.35,.25,.35,0,4.15,0);
+ const foam=new THREE.MeshBasicMaterial({color:'#c4efee',transparent:true,depthWrite:false,opacity:.33});
+ for(let i=0;i<10;i++){const j=i+1;for(const side of [-1,1]){const f=float(foam,.08+j*.09,.026,1.85+j*.17,side*(1.6+j*.53),.029,-7-j*2.1);f.rotation.y=-side*.267;}}
+ extras.push(pilot);
  // ---------- merge ----------
  const merged=[];
  for(const {mat,list} of buckets.values()){const geo=mergeGeometries(list,false);if(!geo){console.warn('island merge failed',mat.color?.getHexString());continue}const m=new THREE.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;scene.add(m);merged.push(m)}
@@ -163,7 +217,11 @@ export function buildIsland({THREE,scene,groundHeight,statics,rnd,flickers,merge
  for(const s of smokeSrc){for(let i=0;i<s.n;i++){const mt=new THREE.MeshBasicMaterial({color:s.big?'#f2f2f2':'#7b7d80',transparent:true,opacity:.4,depthWrite:false,fog:true});const m=new THREE.Mesh(puffGeo,mt);m.frustumCulled=false;scene.add(m);anim.smoke.push({m,s,ph:i/s.n,big:s.big})}}
  for(const [x,z,y] of [[626,-102,G+60.8],[640,-104,G+60.8],[823,-18,G+46.6],[830,-24,G+27]]){const mt=new THREE.MeshStandardMaterial({color:'#ff2a1a',emissive:'#ff1a0a',emissiveIntensity:1.6});const m=new THREE.Mesh(new THREE.SphereGeometry(.45,8,6),mt);m.position.set(x,y,z);scene.add(m)}
  {const mt=new THREE.MeshStandardMaterial({color:'#ffb54a',emissive:'#ff7a1a',emissiveIntensity:2.4,transparent:true,opacity:.92});const f=new THREE.Mesh(new THREE.ConeGeometry(1.5,5,8),mt);f.position.set(823,G+49.2,-18);scene.add(f);flickers.push({m:mt,b:2.4});anim.flame=f}
- return{update(dt,t){
+ return{lights:bridgeLamps,update(dt,t,dark=0){
+  poolMat.opacity=dark*.56;cyan.emissiveIntensity=.37+dark*2.15;amberLight.emissiveIntensity=.22+dark*1.78;
+  const phase=t*.047,px=725+Math.cos(phase)*111,pz=263+Math.sin(phase)*28;
+  pilot.position.set(px,-4.96+Math.sin(t*1.7)*.023,pz);pilot.rotation.y=Math.atan2(-Math.sin(phase)*111,Math.cos(phase)*28);
+  foam.opacity=.29+.075*Math.sin(t*2.3);
   for(const p of anim.smoke){const k=(t*(p.big?.045:.07)+p.ph)%1,s=p.s;p.m.position.set(s.x+k*(p.big?9:14)+Math.sin(p.ph*9+t*.2)*(p.big?1.5:.7),s.y0+k*(p.big?42:34),s.z+k*(p.big?3:6));const sc=(p.big?7:2.6)*(.5+k*1.9);p.m.scale.setScalar(sc);p.m.material.opacity=.42*(1-k)*(k<.08?k/.08:1)}
   if(anim.trolley)anim.trolley.position.z=170+Math.sin(t*.22)*22;
   if(anim.flame){anim.flame.scale.set(1+Math.sin(t*14)*.12,1+Math.sin(t*9+1)*.18,1+Math.cos(t*13)*.12)}
