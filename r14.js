@@ -193,7 +193,7 @@ try{
   const hud=document.createElement('div');hud.id='r14hud';hud.style.display='none';document.body.appendChild(hud);
   const chip=document.createElement('button');chip.id='r14chip';chip.textContent='Dares';document.body.appendChild(chip);
   const menu=document.createElement('div');menu.id='r14menu';menu.style.display='none';
-  menu.innerHTML='<b>DARES</b><button data-d="chase">Chase: catch the runner</button><button data-d="trial">Time trial: 6 gates</button><button data-d="stop">Stop dare</button>';
+  menu.innerHTML='<b>DARES</b><button data-d="chase">Chase: catch the runner</button><button data-d="trial">Time trial: 6 gates</button><button data-d="pass">Golden Pass: summit run</button><button data-d="stop">Stop dare</button>';
   document.body.appendChild(menu);
   const mk3=(geo,col,op)=>new T.Mesh(geo,new T.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false,blending:T.AdditiveBlending}));
   // 3D marker over the chase target
@@ -222,10 +222,17 @@ try{
       if(!opts.length)break;const o=opts[Math.floor(rnd()*opts.length)];used.add(o[0]+','+o[1]);jx=o[0];jz=o[1];gates.push({x:jx,z:jz})}
     Object.assign(D,{kind:'trial',gates,gi:0,t:28,limit:28,done:0,target:null});
   }
+  function startPass(){
+    const indices=[1,3,4,6,8,10];
+    const gates=indices.map(i=>g.hillRoute[i]);
+    if(gates.some(q=>!q))return;
+    // No clock until the first checkpoint: start this drive from anywhere in the city.
+    Object.assign(D,{kind:'pass',gates,gi:0,t:65,limit:65,done:0,target:null});
+  }
   function stop(msg){D.kind=null;D.target=null;arrow.visible=false;gateMeshes.forEach(m=>m.visible=false);hud.style.display='none';if(msg)toast(msg)}
   const toast=m=>{const t=document.getElementById('toast');if(t){t.textContent=m;t.style.opacity=1;clearTimeout(toast._t);toast._t=setTimeout(()=>{t.style.opacity=0},2800)}};
   chip.addEventListener('click',()=>{menu.style.display=menu.style.display==='none'?'flex':'none'});
-  menu.addEventListener('click',e=>{const d=e.target.dataset&&e.target.dataset.d;if(!d)return;menu.style.display='none';if(d==='chase'){stop();startChase()}else if(d==='trial'){stop();startTrial()}else stop('Dare stopped')});
+  menu.addEventListener('click',e=>{const d=e.target.dataset&&e.target.dataset.d;if(!d)return;menu.style.display='none';if(d==='chase'){stop();startChase()}else if(d==='trial'){stop();startTrial()}else if(d==='pass'){stop();startPass()}else stop('Dare stopped')});
   window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='b'&&!e.repeat&&!/INPUT|SELECT/.test(e.target.tagName))menu.style.display=menu.style.display==='none'?'flex':'none'});
   // overlay canvases so the markers sit on both maps
   const ov={};
@@ -239,13 +246,13 @@ try{
       if(!D.kind)continue;const p=g.player(),big=id==='bigCanvas',span=big?1480:1120,mx0=big?-560:(p.x>400?-90:-560),s=c.width/span,tx=v=>(v-mx0)*s,tz=v=>(v+720)*s;
       const dot=(px,pz,col,r)=>{x.fillStyle=col;x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(tx(px),tz(pz),r,0,7);x.fill();x.stroke()};
       if(D.kind==='chase'&&D.target)dot(D.target.x,D.target.z,'#ff4d3d',big?7:5);
-      if(D.kind==='trial')D.gates.forEach((q,i)=>{if(i<D.gi)return;dot(q.x,q.z,i===D.gi?'#e9fb72':'#58d6ff',i===D.gi?(big?8:5.5):(big?4:3))});
+      if(D.kind==='trial'||D.kind==='pass')D.gates.forEach((q,i)=>{if(i<D.gi)return;dot(q.x,q.z,i===D.gi?'#e9fb72':'#58d6ff',i===D.gi?(big?8:5.5):(big?4:3))});
     }
   }
   function tick(){
     const now=performance.now(),dt=Math.min(.1,(now-D.last)/1000);D.last=now;const p=g.player();
     if(p&&D.kind&&!g.state().paused){
-      D.t-=dt;hud.style.display='block';
+      if(D.kind!=='pass'||D.gi>0)D.t-=dt;hud.style.display='block';
       if(D.kind==='chase'){
         const c=D.target;
         if(!c||c.retired){stop('The runner vanished')}
@@ -259,15 +266,16 @@ try{
           if(D.hold>=3){const n=90+Math.round(D.t)*2;coins(n,'caught the runner');c._dare=0;stop();D.done++}
           else if(D.t<=0){stop('The runner got away');}
         }
-      }else if(D.kind==='trial'){
+      }else if(D.kind==='trial'||D.kind==='pass'){
         const q=D.gates[D.gi];
         if(q){
           const dx=p.x-q.x,dz=p.z-q.z,dist=Math.hypot(dx,dz);
           gateMeshes[0].visible=true;gateMeshes[0].position.set(q.x,gh(q.x,q.z)+3,q.z);
           const nx=D.gates[D.gi+1];gateMeshes[1].visible=!!nx;if(nx)gateMeshes[1].position.set(nx.x,gh(nx.x,nx.z)+3,nx.z);
-          hud.innerHTML='<b>TIME TRIAL</b> '+fmt(D.t)+' &bull; gate '+(D.gi+1)+'/'+D.gates.length+' &bull; '+Math.round(dist)+' m';
-          if(dist<13){D.gi++;D.t+=11;coins(10,'gate '+D.gi);}
-          if(D.gi>=D.gates.length){const n=100+Math.round(D.t)*3;coins(n,'time trial clear');stop();D.done++}
+          const pass=D.kind==='pass';
+          hud.innerHTML=(pass?'<b>GOLDEN PASS</b> ':'<b>TIME TRIAL</b> ')+(pass&&D.gi===0?'Reach the foothill':fmt(D.t))+' &bull; gate '+(D.gi+1)+'/'+D.gates.length+' &bull; '+Math.round(dist)+' m';
+          if(dist<(pass?11:13)){D.gi++;if(!pass){D.t+=11;coins(10,'gate '+D.gi);}}
+          if(D.gi>=D.gates.length){const n=(pass?125:100)+Math.round(D.t)*(pass?1:3);coins(n,pass?'Golden Pass summit reached':'time trial clear');stop(pass?'GOLDEN PASS / SUMMIT RUN COMPLETE':undefined);D.done++}
           else if(D.t<=0)stop('Time is up');
         }
       }
@@ -276,7 +284,7 @@ try{
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
-  window.__r14dare={D,startChase,startTrial,stop};
+  window.__r14dare={D,startChase,startTrial,startPass,stop};
 
   // stunt kickers: a low ramp in the outer lane that launches a fast car, with the game's own jump reward
   const kick=[];const rm=new T.MeshStandardMaterial({color:'#d9d3b8',roughness:.8}),stripe=new T.MeshStandardMaterial({color:'#e8a32b',emissive:'#a86a00',emissiveIntensity:.35,roughness:.7});
