@@ -128,7 +128,8 @@ export function buildIsland({THREE,scene,groundHeight,statics,rnd,flickers,merge
  const house=new THREE.Mesh(new THREE.BoxGeometry(16,20,20),M('#efeee9',.6));house.position.set(-52,18,0);ship.add(house);
  const win=new THREE.Mesh(new THREE.BoxGeometry(16.4,2,20.4),M('#22343d',.2,.6));win.position.set(-52,25,0);ship.add(win);
  const fun=new THREE.Mesh(new THREE.CylinderGeometry(2.4,3,7,10),M('#a8322a',.6));fun.position.set(-56,31,0);ship.add(fun);
- for(let c=0;c<7;c++)for(let r=0;r<5;r++){const n=1+((c*3+r*5)%4);for(let k=0;k<n;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(12.2,2.6,2.45),new THREE.MeshStandardMaterial({color:pickC(),roughness:.6,metalness:.2}));m.position.set(-38+c*12.6,10+k*2.62+.3,(r-2)*2.6);ship.add(m)}}}
+ const contGeos=[],cc=new THREE.Color();for(let c=0;c<7;c++)for(let r=0;r<5;r++){const n=1+((c*3+r*5)%4);for(let k=0;k<n;k++){const g=new THREE.BoxGeometry(12.2,2.6,2.45);cc.set(pickC());const a=new Float32Array(g.attributes.position.count*3);for(let i=0;i<a.length;i+=3){a[i]=cc.r;a[i+1]=cc.g;a[i+2]=cc.b}g.setAttribute('color',new THREE.BufferAttribute(a,3));g.translate(-38+c*12.6,10+k*2.62+.3,(r-2)*2.6);contGeos.push(g)}}
+ const contMesh=new THREE.Mesh(mergeGeometries(contGeos,false),M('#ffffff',.6,.2,{vertexColors:true}));contGeos.forEach(g=>g.dispose());contMesh.castShadow=true;ship.add(contMesh);}
  ship.position.set(742,1,170);ship.rotation.y=0;extras.push(ship);
  {const cx=742,orange=M('#c9772b',.6,.4);for(const sx of [-9,9])for(const sz of [141,149]){bb(orange,1.5,40,1.5,cx+sx,sz,G);st(cx+sx,sz,1.2,1.2)}
  bb(orange,22,2,12,cx,145,G+40);bb(orange,2.4,2.4,74,cx,167,G+41.2);for(let z=140;z<=200;z+=6)rod(steelDark,cx,G+43.6,z,cx,G+41.2+1.2,z+3,.1);bb(orange,2.4,2.4,22,cx,134,G+41.2);bb(cladWhite,4,4,5,cx+4,148,G+42.4);bb(steelDark,16,.5,1,cx,150,G+15)}
@@ -205,7 +206,8 @@ export function buildIsland({THREE,scene,groundHeight,statics,rnd,flickers,merge
  const ph=new THREE.Mesh(new THREE.ExtrudeGeometry(pr,{depth:1.28,bevelEnabled:false}),navy);ph.rotation.x=Math.PI/2;ph.position.y=.91;pilot.add(ph);
  float(white,3.4,1.9,3.1,0,1.75,0);float(amber,3.7,.24,3.44,0,2.82,0);float(glass,3.15,.73,.05,0,2.16,-1.58);float(glass,.05,.74,2.5,-1.72,2.15,0);float(glass,.05,.74,2.5,1.72,2.15,0);float(navy,.1,1.3,.1,0,3.45,0);float(amberLight,.35,.25,.35,0,4.15,0);
  const foam=new THREE.MeshBasicMaterial({color:'#c4efee',transparent:true,depthWrite:false,opacity:.33});
- for(let i=0;i<10;i++){const j=i+1;for(const side of [-1,1]){const f=float(foam,.08+j*.09,.026,1.85+j*.17,side*(1.6+j*.53),.029,-7-j*2.1);f.rotation.y=-side*.267;}}
+ const foamGeos=[];for(let i=0;i<10;i++){const j=i+1;for(const side of [-1,1]){const g=new THREE.BoxGeometry(.08+j*.09,.026,1.85+j*.17);g.rotateY(-side*.267);g.translate(side*(1.6+j*.53),.029,-7-j*2.1);foamGeos.push(g)}}
+ const foamMesh=new THREE.Mesh(mergeGeometries(foamGeos,false),foam);foamGeos.forEach(g=>g.dispose());pilot.add(foamMesh);
  extras.push(pilot);
  // ---------- merge ----------
  const merged=[];
@@ -214,7 +216,7 @@ export function buildIsland({THREE,scene,groundHeight,statics,rnd,flickers,merge
  // smoke + flicker lights
  const puffGeo=new THREE.SphereGeometry(1,8,6);
  const smokeSrc=[{x:626,z:-102,y0:G+61,r:3.6,n:7,big:false},{x:640,z:-104,y0:G+61,r:3.6,n:7,big:false},...anim.smoke];anim.smoke=[];
- for(const s of smokeSrc){for(let i=0;i<s.n;i++){const mt=new THREE.MeshBasicMaterial({color:s.big?'#f2f2f2':'#7b7d80',transparent:true,opacity:.4,depthWrite:false,fog:true});const m=new THREE.Mesh(puffGeo,mt);m.frustumCulled=false;scene.add(m);anim.smoke.push({m,s,ph:i/s.n,big:s.big})}}
+ for(const s of smokeSrc){for(let i=0;i<s.n;i++){const mt=new THREE.MeshBasicMaterial({color:s.big?'#f2f2f2':'#7b7d80',transparent:true,opacity:.4,depthWrite:false,fog:true});const m=new THREE.Mesh(puffGeo,mt);scene.add(m);anim.smoke.push({m,s,ph:i/s.n,big:s.big})}}
  for(const [x,z,y] of [[626,-102,G+60.8],[640,-104,G+60.8],[823,-18,G+46.6],[830,-24,G+27]]){const mt=new THREE.MeshStandardMaterial({color:'#ff2a1a',emissive:'#ff1a0a',emissiveIntensity:1.6});const m=new THREE.Mesh(new THREE.SphereGeometry(.45,8,6),mt);m.position.set(x,y,z);scene.add(m)}
  {const mt=new THREE.MeshStandardMaterial({color:'#ffb54a',emissive:'#ff7a1a',emissiveIntensity:2.4,transparent:true,opacity:.92});const f=new THREE.Mesh(new THREE.ConeGeometry(1.5,5,8),mt);f.position.set(823,G+49.2,-18);scene.add(f);flickers.push({m:mt,b:2.4});anim.flame=f}
  return{lights:bridgeLamps,update(dt,t,dark=0){
