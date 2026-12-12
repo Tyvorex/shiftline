@@ -1,5 +1,5 @@
 // Original procedural scenery. Metres throughout; no additional asset downloads.
-export function createServiceStation({THREE,scene,groundHeight,statics,x,z,index}){
+export function createServiceStation({THREE,scene,groundHeight,statics,x,z,index,mergeGeometries}){
  const g=new THREE.Group(),m=(c,extra={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,...extra});
  const white=m('#e7ece1'),navy=m('#173b48'),cyan=m('#38c9cc'),metal=m('#63777b'),glass=m('#315765',{metalness:.25,roughness:.2}),yellow=m('#e9db81');
  function cube(w,h,d,material,px,py,pz,solid=false){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(px,py,pz);o.castShadow=o.receiveShadow=true;g.add(o);if(solid)statics.push({x:x+px,z:z+pz,hx:w/2,hz:d/2});return o}
@@ -19,6 +19,11 @@ export function createServiceStation({THREE,scene,groundHeight,statics,x,z,index
  const cv=document.createElement('canvas');cv.width=1024;cv.height=256;const ctx=cv.getContext('2d');ctx.fillStyle='#173b48';ctx.fillRect(0,0,1024,256);ctx.fillStyle='#38c9cc';ctx.fillRect(0,226,1024,30);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 94px Arial';ctx.fillText('SHIFT / SERVICE',512,110);ctx.font='42px Arial';ctx.fillStyle='#daeeb6';ctx.fillText('RARE RIDES   /   '+String(index+1).padStart(2,'0'),512,185);
  const sign=new THREE.Mesh(new THREE.PlaneGeometry(12,3),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.DoubleSide}));sign.position.set(1,6.7,6.62);g.add(sign);const back=sign.clone();back.rotation.y=Math.PI;back.position.z-=.03;g.add(back);
  for(const px of [-17,-8])cube(.22,1.1,.22,yellow,px,.7,1,true);
+ // Collapse the station's boxes and hoses to one mesh per material; sign and marker stay live.
+ if(mergeGeometries){g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),rel=new THREE.Matrix4(),by=new Map(),dead=[];
+  g.traverse(o=>{if(!o.isMesh||o.material.map||Array.isArray(o.material))return;let b=by.get(o.material.uuid);if(!b){b={mat:o.material,cast:false,list:[]};by.set(o.material.uuid,b)}b.cast=b.cast||o.castShadow;const geo=o.geometry.clone();rel.copy(o.matrixWorld).premultiply(inv);geo.applyMatrix4(rel);b.list.push(geo);dead.push(o)});
+  for(const o of dead)o.removeFromParent();
+  for(const b of by.values()){const geo=mergeGeometries(b.list,false);if(!geo)continue;b.list.forEach(q=>q.dispose());const mo=new THREE.Mesh(geo,b.mat);mo.castShadow=b.cast;mo.receiveShadow=true;g.add(mo)}}
  return{ring,sign,root:g};
 }
 export function buildWorldDetails({THREE,scene,mat,box,tree,groundHeight,statics,blocks,serviceLots,coords,rnd}){
